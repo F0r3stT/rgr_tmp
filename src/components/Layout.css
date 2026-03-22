@@ -1,0 +1,109 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.header {
+  background: #1b5e20; 
+  color: white;
+  padding: 0;
+}
+
+.header-container {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 2rem 0;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.logo:hover {
+  color: #e0e0e0;
+}
+
+.nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.2s;
+  background: transparent;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.nav-link.active {
+  background: white;
+  color: #1b5e20; 
+}
+
+.table-row-clickable {
+  border-bottom: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.table-row-clickable:hover {
+  background-color: #f1f8f5; 
+}
+
+.footer {
+  background: #1b5e20; 
+  color: white;
+  padding: 1rem 0;
+}
+
+.footer-container {
+  color: rgba(255, 255, 255, 0.7);
+}
+.add-button {
+  background: #2563eb;
+  color: white !important;
+}
+
+.add-button:hover {
+  background: #1d4ed8;
+  color: white;
+}
+
+.main-content {
+  flex: 1;
+  max-width: 1400px;
+  margin: 2rem auto;
+  padding: 0 2rem;
+  width: 100%;
+}
+
+.footer {
+  background: white;
+  border-top: 1px solid #e2e8f0;
+  padding: 1.5rem 0;
+  margin-top: auto;
+}
+
+.footer-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  text-align: center;
+  color: #64748b;
+}
