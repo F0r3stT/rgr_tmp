@@ -1,12 +1,13 @@
-import React, { useEffect, useContext } from 'react'; // Оставили один импорт
+import React, { useEffect, useContext, useState } from 'react';
 import { ExtinguisherContext } from "../store/slices/extinguisherSlice";
 import { useNavigate } from 'react-router-dom';
 import Loader from "../components/Loader"; 
 import ErrorMessage from "../components/ErrorMessage";
-import './MainPage.css';
+import './Main.css';
 
 const MainPage = () => {
   const navigate = useNavigate();
+  const [showMinLoader, setShowMinLoader] = useState(true);
   const { 
     items, 
     loading, 
@@ -14,8 +15,13 @@ const MainPage = () => {
     loadAll } = useContext(ExtinguisherContext);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]); // <-- Добавили loadAll сюда
+  loadAll();
+  
+  const timer = setTimeout(() => setShowMinLoader(false), 1000);
+  
+  //очищение таймер при уходе со страницы
+  return () => clearTimeout(timer); 
+}, [loadAll]);
 
   const getStatus = (nextCheckDate) => {
     if (!nextCheckDate) return 'overdue';
@@ -43,9 +49,9 @@ const MainPage = () => {
     return <span className="badge" style={{background: '#2ecc71', color: 'white', padding: '4px 8px', borderRadius: '4px'}}>В НОРМЕ</span>;
   };
 
-  if (loading && items.length === 0) {
-    return <Loader text="Загрузка данных..." />;
-  }
+  if ((loading && items.length === 0) || showMinLoader) {
+  return <Loader text="Загрузка данных..." />;
+}
   if (err) return <ErrorMessage message={err} onRetry={loadAll} />;
 
   return (
@@ -75,7 +81,7 @@ const MainPage = () => {
       </div>
 
       <div className="panel" style={{background: 'white', padding: '1.5rem', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)'}}>
-        <h3 style={{marginBottom: '1rem', borderBottom: '1px solid #eee', paddingBottom: '0.5rem'}}>📋 Список огнетушителей</h3>
+        <h3 style={{marginBottom: '1rem', borderBottom: '1px solid #eee', paddingBottom: '0.5rem'}}>Список огнетушителей</h3>
         <table style={{width: '100%', borderCollapse: 'collapse', textAlign: 'left'}}>
           <thead>
             <tr style={{background: '#f8fafc'}}>

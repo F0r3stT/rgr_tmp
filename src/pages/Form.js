@@ -1,23 +1,25 @@
 import { useContext, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { extinguisherSchema } from '../utils/validation';
-import { ExtinguisherContext } from '../store/slices/extinguisherSlice';import Loader from '../components/Loader';
-import './FormPage.css';
+// Удаляем импорты yup и yupResolver
+import { ExtinguisherContext } from '../store/slices/extinguisherSlice';
+import Loader from '../components/Loader';
+import './Form.css';
 
 const FormPage = () => {
   const { id } = useParams();
   const isEditMode = Boolean(id);
   const navigate = useNavigate();
-const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurrent } = useContext(ExtinguisherContext);
+  const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurrent } = useContext(ExtinguisherContext);
+  
+  // Достаем getValues для проверки связки дат
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setValue
+    setValue,
+    getValues 
   } = useForm({
-    resolver: yupResolver(extinguisherSchema),
     defaultValues: {
       name: '',
       type: 'Порошковый',
@@ -50,12 +52,13 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
   }, [currentItem, isEditMode, setValue]);
 
   const onSubmit = async (data) => {
-  const success = isEditMode 
-    ? await changeItem(id, data) 
-    : await addItem(data);
-    
-  if (success) navigate('/');
-};
+    const success = isEditMode 
+      ? await changeItem(id, data) 
+      : await addItem(data);
+      
+    if (success) navigate('/');
+  };
+
   if (isEditMode && loading) return <Loader />;
 
   return (
@@ -69,7 +72,11 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
             id="name"
             type="text"
             className="form-control"
-            {...register('name')}
+            {...register('name', { 
+              required: 'Название обязательно',
+              minLength: { value: 3, message: 'Минимум 3 символа' },
+              maxLength: { value: 50, message: 'Максимум 50 символов' }
+            })}
             placeholder="Например: ОП-4"
           />
           {errors.name && <p className="error-text">{errors.name.message}</p>}
@@ -77,7 +84,11 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
 
         <div className="form-group">
           <label htmlFor="type">Тип огнетушителя *</label>
-          <select id="type" className="form-control" {...register('type')}>
+          <select 
+            id="type" 
+            className="form-control" 
+            {...register('type', { required: 'Выберите тип' })}
+          >
             <option value="Порошковый">Порошковый</option>
             <option value="Углекислотный">Углекислотный</option>
             <option value="Воздушно-пенный">Воздушно-пенный</option>
@@ -93,7 +104,15 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
               id="lastCheckDate"
               type="date"
               className="form-control"
-              {...register('lastCheckDate')}
+              {...register('lastCheckDate', { 
+                required: 'Укажите дату',
+                validate: (value) => {
+                  const selectedDate = new Date(value);
+                  const today = new Date();
+                  today.setHours(0,0,0,0);//сброс времени
+                  return selectedDate <= today || 'Дата не может быть в будущем';
+                }
+              })}
             />
             {errors.lastCheckDate && <p className="error-text">{errors.lastCheckDate.message}</p>}
           </div>
@@ -104,7 +123,14 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
               id="nextCheckDate"
               type="date"
               className="form-control"
-              {...register('nextCheckDate')}
+              {...register('nextCheckDate', { 
+                required: 'Укажите дату',
+                validate: (value) => {
+                  const lastCheck = getValues('lastCheckDate');
+                  if (!lastCheck) return true; // Если первая дата не введена, пропускаем эту проверку
+                  return new Date(value) > new Date(lastCheck) || 'Должна быть позже последней проверки';
+                }
+              })}
             />
             {errors.nextCheckDate && <p className="error-text">{errors.nextCheckDate.message}</p>}
           </div>
@@ -116,7 +142,10 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
             id="location"
             type="text"
             className="form-control"
-            {...register('location')}
+            {...register('location', { 
+              required: 'Местоположение обязательно',
+              minLength: { value: 5, message: 'Минимум 5 символов' }
+            })}
             placeholder="Цех, офис, склад..."
           />
           {errors.location && <p className="error-text">{errors.location.message}</p>}
@@ -128,7 +157,10 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
             id="responsible"
             type="text"
             className="form-control"
-            {...register('responsible')}
+            {...register('responsible', { 
+              required: 'Укажите ФИО',
+              minLength: { value: 3, message: 'Минимум 3 символа' }
+            })}
             placeholder="ФИО"
           />
           {errors.responsible && <p className="error-text">{errors.responsible.message}</p>}
@@ -140,7 +172,11 @@ const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurren
             id="description"
             className="form-control"
             rows="4"
-            {...register('description')}
+            {...register('description', { 
+              required: 'Добавьте описание',
+              minLength: { value: 10, message: 'Минимум 10 символов' },
+              maxLength: { value: 500, message: 'Максимум 500 символов' }
+            })}
             placeholder="Подробное описание..."
           />
           {errors.description && <p className="error-text">{errors.description.message}</p>}

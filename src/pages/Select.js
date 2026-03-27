@@ -1,12 +1,11 @@
-import React, { useContext, useEffect } from 'react'; // Добавили React
+import React, { useContext, useEffect } from 'react'; 
 import { ExtinguisherContext } from '../store/slices/extinguisherSlice';
 import { Link } from 'react-router-dom';
 import Loader from "../components/Loader";
 import ErrorMessage from "../components/ErrorMessage";
-import './SelectionPage.css';
+import './Select.css';
 
 const SelectionPage = ({ action }) => {
-  // Достаем данные и функцию loadAll из контекста
   const { items, loading, err: error, loadAll } = useContext(ExtinguisherContext);
 
   useEffect(() => {

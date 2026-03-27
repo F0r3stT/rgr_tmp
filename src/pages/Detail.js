@@ -3,13 +3,12 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ExtinguisherContext } from '../store/slices/extinguisherSlice';
 import Loader from "../components/Loader";
 import ErrorMessage from "../components/ErrorMessage";
-import './DetailPage.css';
+import './Detail.css';
 
 const DetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
-  // Достаем данные и функции из контекста
   const { current: currentItem, loading, err: error, loadOne, clearCurrent } = useContext(ExtinguisherContext);
 
   useEffect(() => {

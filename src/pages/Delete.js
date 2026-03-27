@@ -6,9 +6,7 @@ import Loader from "../components/Loader";
 const DeleteConfirmPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
-  // Достаем всё из контекста. deleteLoading теперь просто loading.
-  const { current: currentItem, loading, loadOne, deleteItem, clearCurrent } = useContext(ExtinguisherContext);
+    const { current: currentItem, loading, loadOne, deleteItem, clearCurrent } = useContext(ExtinguisherContext);
 
   useEffect(() => {
   loadOne(id);
