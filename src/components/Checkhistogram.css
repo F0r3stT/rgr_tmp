@@ -1,0 +1,338 @@
+/* ── Panel ── */
+.histogram-panel {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* ── Header ── */
+.histogram-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+.histogram-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 0.2rem 0;
+}
+
+.histogram-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0;
+}
+
+/* ── Controls (periods + custom range) ── */
+.histogram-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.period-selector {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.period-btn {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.period-btn:hover:not(:disabled) {
+  border-color: #1b5e20;
+  color: #1b5e20;
+}
+
+.period-btn.active {
+  background: #1b5e20;
+  border-color: #1b5e20;
+  color: white;
+  font-weight: 600;
+}
+
+.period-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Custom date range row */
+.custom-range {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.date-field label {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 500;
+  padding-left: 2px;
+}
+
+.date-field input[type="date"] {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #334155;
+  background: #f8fafc;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+  height: 30px;
+}
+
+.date-field input[type="date"]:focus {
+  border-color: #1b5e20;
+  background: white;
+}
+
+.range-dash {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  padding-bottom: 4px;
+  align-self: flex-end;
+}
+
+.apply-btn {
+  align-self: flex-end;
+  padding: 0.3rem 0.9rem;
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Legend ── */
+.histogram-legend {
+  display: flex;
+  gap: 1.2rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── Chart ── */
+.histogram-chart-wrapper {
+  position: relative;
+}
+
+.histogram-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  padding-top: 22px; /* space for bar-count label above bar */
+}
+
+.histogram-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 14px;
+}
+
+.bar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+}
+
+.bar-stack {
+  width: 100%;
+  max-width: 36px;
+  border-radius: 4px 4px 0 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column-reverse;
+  position: relative;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.bar-stack:hover {
+  filter: brightness(0.88);
+}
+
+.bar-segment {
+  width: 100%;
+  flex-shrink: 0;
+  transition: height 0.3s ease;
+}
+
+.bar-count {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bar-empty {
+  width: 100%;
+  max-width: 36px;
+  height: 4px;
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.bar-label {
+  font-size: 0.62rem;
+  color: #94a3b8;
+  margin-top: 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ── Tooltip ── */
+.histo-tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #1e293b;
+  color: white;
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  min-width: 200px;
+  max-width: 260px;
+  pointer-events: none;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  animation: tooltipIn 0.12s ease;
+}
+
+.histo-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #1e293b;
+}
+
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translate(-50%, calc(-100% + 6px)); }
+  to   { opacity: 1; transform: translate(-50%, -100%); }
+}
+
+.histo-tooltip-date {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 0.45rem;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.histo-tooltip-empty {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.histo-tooltip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.histo-tooltip-list::-webkit-scrollbar {
+  width: 3px;
+}
+.histo-tooltip-list::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 3px;
+}
+
+.histo-tooltip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.histo-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.histo-tooltip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.histo-tooltip-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.3;
+}
+
+.histo-tooltip-checkdate {
+  font-size: 0.72rem;
+  color: #94a3b8;
+}

@@ -3,6 +3,7 @@ import { ExtinguisherContext } from "../store/slices/extinguisherSlice";
 import { useNavigate } from 'react-router-dom';
 import Loader from "../components/Loader"; 
 import ErrorMessage from "../components/ErrorMessage";
+import CheckHistogram from "../components/Checkhistogram";
 import './Main.css';
 
 const MainPage = () => {
@@ -58,6 +59,7 @@ const MainPage = () => {
     <div className="main-page">
       <h2 className="page-header" style={{color: '#666',fontSize: '1.5rem', marginBottom: '0.5rem'}}>Главная страница</h2>
 
+      {/* Статистика */}
       <div className="panel" style={{background: 'white', padding: '1rem', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', marginBottom: '2rem'}}>
         <h3 style={{marginBottom: '0.75rem', borderBottom: '1px solid #eee', paddingBottom: '0.5rem', fontSize: '1.1rem'}}>Статистика проверок</h3>
         <div style={{display: 'flex', gap: '1rem'}}>
@@ -80,6 +82,10 @@ const MainPage = () => {
         </div>
       </div>
 
+      {/* Гистограмма */}
+      <CheckHistogram items={items} />
+
+      {/* Таблица */}
       <div className="panel" style={{background: 'white', padding: '1.5rem', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)'}}>
         <h3 style={{marginBottom: '1rem', borderBottom: '1px solid #eee', paddingBottom: '0.5rem'}}>Список огнетушителей</h3>
         <table style={{width: '100%', borderCollapse: 'collapse', textAlign: 'left'}}>
