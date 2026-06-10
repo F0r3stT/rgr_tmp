@@ -1,0 +1,238 @@
+/* src/pages/Auth.css */
+
+/* ЖИВОЙ СВЕТЛЫЙ ГРАДИЕНТНЫЙ ФОН */
+.auth-universe {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(-45deg, #fdfbfb, #fca5a5, #fef08a, #f8fafc);
+  background-size: 400% 400%;
+  animation: fluidGradient 15s ease infinite;
+  overflow: hidden;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+@keyframes fluidGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ЭЛЕГАНТНЫЕ ТЕПЛЫЕ ИСКРЫ ДЛЯ СВЕТЛОГО ФОНА */
+.fire-spark {
+  position: absolute;
+  bottom: -20px;
+  background: radial-gradient(circle, #f59e0b 0%, #ef4444 60%, transparent 100%);
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: float-up-spark linear infinite forwards;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes float-up-spark {
+  0% { transform: translateY(0) scale(1) translateX(0); opacity: 0; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+  20% { opacity: 0.8; }
+  50% { transform: translateY(-50vh) scale(0.6) translateX(30px); opacity: 0.5; }
+  80% { opacity: 0.2; }
+  100% { transform: translateY(-120vh) scale(0.1) translateX(-30px); opacity: 0; }
+}
+
+/* ПРЕМИАЛЬНАЯ СВЕТЛАЯ КАРТОЧКА (APPLE-STYLE GLASSMORPHISM) */
+.auth-cyber-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 460px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  padding: 3.5rem 3rem;
+  box-shadow: 0 25px 50px rgba(220, 38, 38, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.auth-cyber-card:hover {
+  box-shadow: 0 30px 60px rgba(220, 38, 38, 0.2), inset 0 0 0 1px #ffffff;
+  transform: translateY(-4px);
+}
+
+/* ТОНКИЙ ЛАЗЕРНЫЙ СКАНЕР ДЛЯ СВЕТЛОЙ ТЕМЫ */
+.auth-cyber-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, #ef4444, transparent);
+  animation: scanLineLight 4s linear infinite;
+  opacity: 0.8;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+@keyframes scanLineLight {
+  0% { transform: translateY(-10px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* ШАПКА */
+.auth-header { text-align: center; margin-bottom: 2.5rem; }
+.auth-icon {
+  font-size: 3.5rem; margin-bottom: 1rem; display: inline-block;
+  animation: pulse-icon-light 2s infinite alternate;
+  filter: drop-shadow(0 4px 10px rgba(239, 68, 68, 0.4));
+}
+
+@keyframes pulse-icon-light {
+  0% { transform: scale(1) translateY(0); filter: drop-shadow(0 4px 6px rgba(239, 68, 68, 0.3)); }
+  100% { transform: scale(1.08) translateY(-5px); filter: drop-shadow(0 8px 15px rgba(239, 68, 68, 0.6)); }
+}
+
+.auth-title { color: #0f172a; font-size: 1.85rem; font-weight: 900; margin: 0; letter-spacing: 0.5px; }
+.auth-subtitle { color: #dc2626; font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; margin-top: 0.5rem; text-transform: uppercase;}
+
+/* ИНПУТЫ И ФОРМЫ (СВЕТЛЫЙ РЕЖИМ) */
+.auth-form-group { position: relative; margin-bottom: 2rem; }
+
+.auth-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  border-radius: 12px;
+  padding: 1.2rem 1.2rem;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 500;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.auth-input:focus {
+  border-color: #ef4444;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15), inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+/* ОШИБКА ВАЛИДАЦИИ ИНПУТА */
+.auth-input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+}
+
+.auth-label {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.2rem;
+  color: #64748b;
+  font-weight: 500;
+  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.auth-input:focus ~ .auth-label,
+.auth-input:not(:placeholder-shown) ~ .auth-label {
+  top: -0.8rem;
+  left: 1rem;
+  font-size: 0.8rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 50%);
+  padding: 0 0.5rem;
+  color: #dc2626;
+  font-weight: 800;
+  border-radius: 4px;
+}
+
+.validation-error-text {
+  position: absolute;
+  bottom: -1.4rem;
+  left: 0.5rem;
+  font-size: 0.75rem;
+  color: #dc2626;
+  font-weight: 600;
+  animation: slide-up 0.3s ease;
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* КНОПКА ПОДТВЕРЖДЕНИЯ (СОЧНЫЙ РУБИН) */
+.cyber-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: white;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+  box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+}
+
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: all 0.6s ease;
+}
+
+.cyber-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(220, 38, 38, 0.4);
+  background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+}
+
+.cyber-btn:hover::before { left: 100%; }
+.cyber-btn:disabled { 
+  background: #cbd5e1; color: #94a3b8; cursor: not-allowed; 
+  transform: none; box-shadow: none; border: 1px solid #e2e8f0;
+}
+
+/* ГЛОБАЛЬНЫЕ ОШИБКИ И ССЫЛКИ */
+.auth-error {
+  background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+  padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem; text-align: center;
+  font-size: 0.95rem; font-weight: 700; animation: shake-error 0.4s ease-in-out;
+  box-shadow: 0 4px 6px rgba(220, 38, 38, 0.1);
+}
+
+@keyframes shake-error {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+}
+
+.auth-switch { text-align: center; margin-top: 2rem; color: #64748b; font-size: 0.95rem; font-weight: 500;}
+.auth-switch-link { color: #dc2626; font-weight: 800; cursor: pointer; text-decoration: none; margin-left: 0.5rem; transition: color 0.2s; }
+.auth-switch-link:hover { color: #991b1b; text-decoration: underline; }
+
+/* 2FA ВЕРИФИКАЦИЯ */
+.verify-code-box { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 2rem; }
+.verify-input {
+  width: 100%; height: 75px;
+  background: rgba(255,255,255,0.9);
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  color: #0f172a; font-size: 2.5rem; text-align: center; font-weight: 900;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+.verify-input:focus { outline: none; border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15); transform: translateY(-2px); }

@@ -1,195 +1,215 @@
-import { useContext, useEffect } from 'react';
+// src/pages/Form.js
+import React, { useContext, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-// Удаляем импорты yup и yupResolver
-import { ExtinguisherContext } from '../store/slices/extinguisherSlice';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { extinguisherSchema, sensorSchema } from '../utils/validation';
+import { ExtinguisherContext } from '../store/extinguisherSlice';
+import { sensorService } from '../services/api';
 import Loader from '../components/Loader';
 import './Form.css';
 
+// ЖЕСТКО ЗАДАННЫЕ КОМНАТЫ (Должны точно совпадать с ROOM_COORDINATES в MapPage)
+const FLOOR_ROOMS = {
+  'Подвал': ['Склад ГСМ', 'Бойлерная', 'Венткамера', 'Архив подвала', 'Коридор подвала', 'Лестница левая', 'Лестница правая'],
+  '1 этаж': ['Главный вход', 'Пост охраны', 'Диспетчерская', 'Сборочный цех', 'Основной коридор', 'Лестница левая', 'Лестница правая'],
+  '2 этаж': ['Серверная', 'Офис open-space', 'Кабинет директора', 'Бухгалтерия', 'Центральный холл', 'Лестница левая', 'Лестница правая'],
+  '3 этаж': ['Лаборатория №1', 'Лаборатория №2', 'Учебный класс', 'Конференц-зал', 'Коридор 3 этажа', 'Лестница левая', 'Лестница правая']
+};
+
 const FormPage = () => {
-  const { id } = useParams();
+  const { category, id } = useParams();
   const isEditMode = Boolean(id);
   const navigate = useNavigate();
-  const { current: currentItem, loading, addItem, changeItem, loadOne, clearCurrent } = useContext(ExtinguisherContext);
-  
-  // Достаем getValues для проверки связки дат
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    setValue,
-    getValues 
-  } = useForm({
-    defaultValues: {
-      name: '',
-      type: 'Порошковый',
-      lastCheckDate: '',
-      nextCheckDate: '',
-      location: '',
-      responsible: '',
-      description: ''
-    }
+  const isExt = category === 'extinguisher'; 
+
+  const [sensorLoading, setSensorLoading] = useState(isEditMode && !isExt);
+  const [selectedFloor, setSelectedFloor] = useState('1 этаж');
+
+  const { current: extItem, loading: extLoading, addItem: addExt, changeItem: updateExt, loadOne: loadExt, clearCurrent: clearExt } = useContext(ExtinguisherContext);
+  const validationSchema = isExt ? extinguisherSchema : sensorSchema;
+
+  const { register, handleSubmit, formState: { errors, isSubmitting }, reset, setValue } = useForm({
+    resolver: yupResolver(validationSchema)
   });
+
+  const formatDateForInput = (isoString) => isoString ? new Date(isoString).toISOString().split('T')[0] : '';
+  
+  // Разбираем строку "1 этаж, Серверная" обратно в селекторы
+  const parseLocationField = (fullLocation) => {
+    if (!fullLocation) return { floor: '1 этаж', room: 'Главный вход' };
+    const parts = fullLocation.split(', ');
+    if (parts.length >= 2) return { floor: parts[0], room: parts[1] };
+    return { floor: '1 этаж', room: fullLocation };
+  };
 
   useEffect(() => {
     if (isEditMode) {
-      loadOne(id);
+      if (isExt) {
+        loadExt(id);
+      } else {
+        sensorService.getOne(id).then(res => {
+          const d = res.data;
+          const { floor, room } = parseLocationField(d.location);
+          setSelectedFloor(floor);
+          
+          reset({
+            name: d.name, type: d.type, location: d.location,
+            installationDate: formatDateForInput(d.installationDate),
+            lastMaintenanceDate: formatDateForInput(d.lastMaintenanceDate),
+            nextMaintenanceDate: formatDateForInput(d.nextMaintenanceDate)
+          });
+          setValue('floorSelect', floor);
+          setValue('roomSelect', room);
+          setSensorLoading(false);
+        }).catch(() => navigate('/sensors'));
+      }
+    } else {
+      reset({ type: isExt ? 'Порошковый' : 'Дымовой' });
+      setValue('floorSelect', '1 этаж');
+      setValue('roomSelect', FLOOR_ROOMS['1 этаж'][0]);
     }
-    return () => clearCurrent();
-  }, [isEditMode, id, loadOne, clearCurrent]);
+    return () => { if (isExt) clearExt(); };
+}, [isEditMode, isExt, id, loadExt, clearExt, navigate, reset, setValue]);
 
   useEffect(() => {
-    if (isEditMode && currentItem) {
-      const { name, type, lastCheckDate, nextCheckDate, location, responsible, description } = currentItem;
-      setValue('name', name);
-      setValue('type', type);
-      setValue('lastCheckDate', lastCheckDate);
-      setValue('nextCheckDate', nextCheckDate);
-      setValue('location', location);
-      setValue('responsible', responsible);
-      setValue('description', description);
-    }
-  }, [currentItem, isEditMode, setValue]);
-
-  const onSubmit = async (data) => {
-    const success = isEditMode 
-      ? await changeItem(id, data) 
-      : await addItem(data);
+    if (isEditMode && isExt && extItem) {
+      const { floor, room } = parseLocationField(extItem.location);
+      setSelectedFloor(floor);
       
-    if (success) navigate('/');
+      reset({
+        name: extItem.name, type: extItem.type, location: extItem.location, responsible: extItem.responsible, description: extItem.description,
+        lastCheckDate: formatDateForInput(extItem.lastCheckDate),
+        nextCheckDate: formatDateForInput(extItem.nextCheckDate)
+      });
+      setValue('floorSelect', floor);
+      setValue('roomSelect', room);
+    }
+}, [extItem, isEditMode, isExt, reset, setValue]);
+
+  const handleFormSubmit = async (formData) => {
+    // СКЛЕИВАЕМ ЭТАЖ И КОМНАТУ ПЕРЕД ОТПРАВКОЙ ("1 этаж, Серверная")
+    const compositeLocation = `${formData.floorSelect}, ${formData.roomSelect}`;
+    const payload = { ...formData, location: compositeLocation };
+
+    try {
+      if (isExt) {
+        const success = isEditMode ? await updateExt(id, payload) : await addExt(payload);
+        if (success) navigate('/detail');
+      } else {
+        if (isEditMode) await sensorService.update(id, payload);
+        else await sensorService.create(payload);
+        navigate('/sensors');
+      }
+    } catch (err) {
+      alert(`Ошибка сохранения ${isExt ? 'огнетушителя' : 'датчика'}`);
+    }
   };
 
-
+  const loading = isExt ? extLoading : sensorLoading;
   if (isEditMode && loading) return <Loader />;
 
   return (
     <div className="form-page">
-      <h2 className="form-title">{isEditMode ? 'Редактировать огнетушитель' : 'Добавить огнетушитель'}</h2>
+      <h2 className="form-title">{isEditMode ? 'Редактировать оборудование' : 'Добавить оборудование'}</h2>
       
-      <form onSubmit={handleSubmit(onSubmit)} className="form">
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="form">
         <div className="form-group">
-          <label htmlFor="name">Название *</label>
-          <input
-            id="name"
-            type="text"
-            className="form-control"
-            {...register('name', { 
-              required: 'Название обязательно',
-              minLength: { value: 3, message: 'Минимум 3 символа' },
-              maxLength: { value: 50, message: 'Максимум 50 символов' }
-            })}
-            placeholder="Например: ОП-4"
-          />
+          <label>Название / Маркировка *</label>
+          <input type="text" className="form-control" {...register('name')} />
           {errors.name && <p className="error-text">{errors.name.message}</p>}
         </div>
 
         <div className="form-group">
-          <label htmlFor="type">Тип огнетушителя *</label>
-          <select 
-            id="type" 
-            className="form-control" 
-            {...register('type', { required: 'Выберите тип' })}
-          >
-            <option value="Порошковый">Порошковый</option>
-            <option value="Углекислотный">Углекислотный</option>
-            <option value="Воздушно-пенный">Воздушно-пенный</option>
-            <option value="Хладоновый">Хладоновый</option>
+          <label>Тип *</label>
+          <select className="form-control" {...register('type')}>
+            {isExt ? (
+              <>
+                <option value="Порошковый">Порошковый</option>
+                <option value="Углекислотный">Углекислотный</option>
+              </>
+            ) : (
+              <>
+                <option value="Дымовой">Дымовой</option>
+                <option value="Тепловой">Тепловой</option>
+                <option value="Ручной">Ручной (Кнопка)</option>
+              </>
+            )}
           </select>
-          {errors.type && <p className="error-text">{errors.type.message}</p>}
         </div>
 
+        {/* ЖЕСТКИЕ ВЫПАДАЮЩИЕ СПИСКИ ЛОКАЦИИ */}
         <div className="form-row">
           <div className="form-group">
-            <label htmlFor="lastCheckDate">Дата последней проверки *</label>
-            <input
-              id="lastCheckDate"
-              type="date"
-              className="form-control"
-              {...register('lastCheckDate', { 
-                required: 'Укажите дату',
-                validate: (value) => {
-                  const selectedDate = new Date(value);
-                  const today = new Date();
-                  today.setHours(0,0,0,0);//сброс времени
-                  return selectedDate <= today || 'Дата не может быть в будущем';
-                }
-              })}
-            />
-            {errors.lastCheckDate && <p className="error-text">{errors.lastCheckDate.message}</p>}
+            <label>Этаж *</label>
+            <select 
+              className="form-control" 
+              {...register('floorSelect')}
+              onChange={(e) => {
+                setSelectedFloor(e.target.value);
+                // При смене этажа сразу выбираем первую комнату нового этажа
+                setValue('roomSelect', FLOOR_ROOMS[e.target.value][0]);
+              }}
+            >
+              <option value="1 этаж">1 этаж</option>
+              <option value="2 этаж">2 этаж</option>
+              <option value="3 этаж">3 этаж</option>
+              <option value="Подвал">Подвал</option>
+            </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="nextCheckDate">Дата следующей проверки *</label>
-            <input
-              id="nextCheckDate"
-              type="date"
-              className="form-control"
-              {...register('nextCheckDate', { 
-                required: 'Укажите дату',
-                validate: (value) => {
-                  const lastCheck = getValues('lastCheckDate');
-                  if (!lastCheck) return true; // Если первая дата не введена, пропускаем эту проверку
-                  return new Date(value) > new Date(lastCheck) || 'Должна быть позже последней проверки';
-                }
-              })}
-            />
-            {errors.nextCheckDate && <p className="error-text">{errors.nextCheckDate.message}</p>}
+            <label>Точное помещение (вкл. Лестницы) *</label>
+            <select className="form-control" {...register('roomSelect')}>
+              {FLOOR_ROOMS[selectedFloor]?.map(room => (
+                <option key={room} value={room}>{room}</option>
+              ))}
+            </select>
           </div>
+          {/* Скрытое поле location для Yup-валидации */}
+          <input type="hidden" value="fixed" {...register('location')} />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="location">Местоположение *</label>
-          <input
-            id="location"
-            type="text"
-            className="form-control"
-            {...register('location', { 
-              required: 'Местоположение обязательно',
-              minLength: { value: 5, message: 'Минимум 5 символов' }
-            })}
-            placeholder="Цех, офис, склад..."
-          />
-          {errors.location && <p className="error-text">{errors.location.message}</p>}
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="responsible">Ответственный *</label>
-          <input
-            id="responsible"
-            type="text"
-            className="form-control"
-            {...register('responsible', { 
-              required: 'Укажите ФИО',
-              minLength: { value: 3, message: 'Минимум 3 символа' }
-            })}
-            placeholder="ФИО"
-          />
-          {errors.responsible && <p className="error-text">{errors.responsible.message}</p>}
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="description">Описание *</label>
-          <textarea
-            id="description"
-            className="form-control"
-            rows="4"
-            {...register('description', { 
-              required: 'Добавьте описание',
-              minLength: { value: 10, message: 'Минимум 10 символов' },
-              maxLength: { value: 500, message: 'Максимум 500 символов' }
-            })}
-            placeholder="Подробное описание..."
-          />
-          {errors.description && <p className="error-text">{errors.description.message}</p>}
-        </div>
+        {/* Даты и описание */}
+        {isExt ? (
+          <>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Последняя проверка *</label>
+                <input type="date" className="form-control" {...register('lastCheckDate')} />
+              </div>
+              <div className="form-group">
+                <label>Следующее ТО *</label>
+                <input type="date" className="form-control" {...register('nextCheckDate')} />
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Ответственный *</label>
+              <input type="text" className="form-control" {...register('responsible')} />
+            </div>
+            <div className="form-group">
+              <label>Описание *</label>
+              <textarea className="form-control" {...register('description')}></textarea>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Дата монтажа *</label>
+                <input type="date" className="form-control" {...register('installationDate')} />
+              </div>
+              <div className="form-group">
+                <label>Следующее ТО *</label>
+                <input type="date" className="form-control" {...register('nextMaintenanceDate')} />
+              </div>
+            </div>
+          </>
+        )}
 
         <div className="form-actions">
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Сохранение...' : (isEditMode ? 'Сохранить изменения' : 'Добавить')}
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => navigate('/')}>
-            Отмена
-          </button>
+          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>Сохранить</button>
+          <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>Отмена</button>
         </div>
       </form>
     </div>

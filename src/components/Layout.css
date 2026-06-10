@@ -1,109 +1,423 @@
+/* Добавь это в самое начало файла, чтобы убрать отступы у браузера */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
 .layout {
+  width: 100vw;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f8fafc;
 }
 
-.header {
-  background: #1b5e20; 
-  color: white;
-  padding: 0;
-}
-
+/* Растягиваем шапку на 100% экрана, убираем max-width */
 .header-container {
+  width: 100%;
+  max-width: 100% !important; 
+  padding: 0 2vw; /* Гибкий отступ по краям (2% от ширины экрана) */
+  margin: 0;
+  box-sizing: border-box;
   display: flex;
-  flex-direction: column;
-  padding: 1rem 2rem 0;
-  max-width: 1400px;
-  margin: 0 auto;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.logo {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: white;
+/* Растягиваем основной контент на 100% экрана */
+.main-content {
+  width: 100%;
+  max-width: 100% !important;
+  padding: 2rem 3vw; /* Отступы от краев экрана */
+  box-sizing: border-box;
+  flex-grow: 1;
+  background-color: #f8fafc; /* Светло-серый фон страницы */
+}
+/* --- ШАПКА (HEADER) --- */
+.header {
+  background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 100%); /* Глубокий зеленый градиент */
+  box-shadow: 0 4px 12px rgba(27, 94, 32, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+
+/* --- ЛОГОТИП --- */
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
-  margin-bottom: 1rem;
+  transition: opacity 0.2s;
 }
 
-.logo:hover {
-  color: #e0e0e0;
+.logo-section:hover {
+  opacity: 0.9;
 }
 
-.nav {
+.logo-icon {
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.logo-text h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.logo-text span {
+  font-size: 0.75rem;
+  color: #a5d6a7;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* --- НАВИГАЦИЯ --- */
+.nav-menu {
   display: flex;
-  gap: 0.5rem;
+  gap: 10px;
+  height: 100%;
+  align-items: flex-end; /* Прижимаем вкладки к низу шапки */
 }
 
 .nav-link {
-  color: rgba(255, 255, 255, 0.7);
+  color: #e8f5e9;
   text-decoration: none;
   font-weight: 500;
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px 4px 0 0;
-  transition: all 0.2s;
-  background: transparent;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: 8px 8px 0 0;
+  transition: all 0.2s ease;
+  opacity: 0.8;
+  position: relative;
 }
 
 .nav-link:hover {
+  opacity: 1;
   background: rgba(255, 255, 255, 0.1);
-  color: white;
 }
 
 .nav-link.active {
-  background: white;
-  color: #1b5e20; 
+  opacity: 1;
+  color: #1b5e20;
+  background: #f8fafc; /* Цвет фона страницы, чтобы вкладка сливалась с ней */
+  font-weight: 600;
 }
 
-.table-row-clickable {
-  border-bottom: 1px solid #e2e8f0;
+/* --- ПРАВЫЙ БЛОК (ПРОФИЛЬ И КНОПКИ) --- */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.btn-add-item {
+  background: #ffffff;
+  color: #1b5e20;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
-.table-row-clickable:hover {
-  background-color: #f1f8f5; 
+.btn-add-item:hover {
+  background: #e8f5e9;
+  transform: translateY(-1px);
 }
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  padding-left: 20px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.user-name {
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.user-role {
+  color: #a5d6a7;
+  font-size: 0.75rem;
+}
+
+.btn-logout {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.btn-logout:hover {
+  background: #e53935; /* Красный цвет при наведении (выход) */
+}
+
+/* --- ОСНОВНОЙ КОНТЕНТ И ФУТЕР --- */
+
 
 .footer {
-  background: #1b5e20; 
-  color: white;
-  padding: 1rem 0;
-}
-
-.footer-container {
-  color: rgba(255, 255, 255, 0.7);
-}
-.add-button {
-  background: #2563eb;
-  color: white !important;
-}
-
-.add-button:hover {
-  background: #1d4ed8;
-  color: white;
-}
-
-.main-content {
-  flex: 1;
-  max-width: 1400px;
-  margin: 2rem auto;
-  padding: 0 2rem;
-  width: 100%;
-}
-
-.footer {
-  background: white;
+  background: #ffffff;
   border-top: 1px solid #e2e8f0;
-  padding: 1.5rem 0;
+  padding: 20px 0;
   margin-top: auto;
 }
 
 .footer-container {
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 2rem;
   text-align: center;
   color: #64748b;
+  font-size: 0.85rem;
 }
+/* --- СТИЛИ ДЛЯ ВЫПАДАЮЩЕГО МЕНЮ (DROPDOWN) --- */
+.dropdown-container {
+  position: relative;
+  display: inline-block;
+}
+
+.btn-add-item {
+  background: #ffffff;
+  color: #1b5e20;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-add-item:hover {
+  background: #e8f5e9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  border: 1px solid #e2e8f0;
+  min-width: 200px;
+  overflow: hidden;
+  z-index: 2000;
+  animation: dropdownFadeIn 0.2s ease forwards;
+}
+
+.dropdown-item {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background: #f8fafc;
+  color: #1b5e20;
+}
+
+.notification-container {
+  position: relative;
+  margin-right: 15px;
+  display: flex;
+  align-items: center;
+}
+
+.notification-bell {
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: transform 0.2s;
+}
+
+.notification-bell:hover {
+  transform: scale(1.1);
+}
+
+.bell-icon {
+  transition: stroke 0.2s;
+}
+
+.notification-bell:hover .bell-icon {
+  stroke: #0f172a; /* При наведении иконка становится темнее */
+}
+
+.notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 12px;
+  border: 2px solid #ffffff;
+  animation: pulse-badge 2s infinite;
+  min-width: 20px;
+  text-align: center;
+  transition: background 0.3s;
+}
+
+/* МАГИЯ: Состояние, когда все уведомления прочитаны (счетчик = 0) */
+.notification-badge.empty {
+  background: #94a3b8; /* Спокойный серый цвет */
+  animation: none; /* Отключаем тревожную пульсацию */
+  box-shadow: none;
+}
+
+@keyframes pulse-badge {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 130%;
+  right: -50px;
+  width: 320px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  border: 1px solid #e2e8f0;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.notif-header {
+  background: #f8fafc;
+  padding: 10px 15px;
+  font-weight: bold;
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.notif-list {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  padding: 12px 15px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item.fire { background: #fef2f2; border-left: 4px solid #ef4444; }
+.notif-item.warning { background: #fefce8; border-left: 4px solid #eab308; }
+.notif-item.error { background: #fffbeb; border-left: 4px solid #f59e0b; }
+
+.notif-title { font-size: 0.85rem; font-weight: bold; color: #0f172a; }
+.notif-text { font-size: 0.8rem; color: #475569; }
+
+/* --- ГЛОБАЛЬНАЯ ПОЖАРНАЯ ТРЕВОГА --- */
+.fire-alert-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(239, 68, 68, 0.85); /* Полупрозрачный красный фон */
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+  animation: bg-flash 1s infinite alternate;
+}
+
+@keyframes bg-flash {
+  from { background: rgba(239, 68, 68, 0.7); }
+  to { background: rgba(220, 38, 38, 0.95); }
+}
+
+.fire-alert-box {
+  background: #ffffff;
+  padding: 3rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  max-width: 500px;
+  border: 4px solid #991b1b;
+}
+
+.fire-icon-pulse {
+  font-size: 5rem;
+  margin-bottom: 1rem;
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px) rotate(-5deg); }
+  50% { transform: translateX(5px) rotate(5deg); }
+  75% { transform: translateX(-5px) rotate(-5deg); }
+  100% { transform: translateX(0); }
+}
+
+.fire-alert-box h2 { color: #dc2626; margin: 0 0 1rem 0; font-size: 2rem; font-weight: 900; }
+.fire-alert-box p { color: #475569; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.fire-alert-box h3 { color: #0f172a; font-size: 1.4rem; margin-bottom: 2rem; background: #f1f5f9; padding: 10px; border-radius: 8px;}
+
+.btn-accept-alert {
+  background: #dc2626; color: white; border: none; padding: 1rem 2rem; font-size: 1.1rem;
+  font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; width: 100%;
+}
+.btn-accept-alert:hover { background: #991b1b; }
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+

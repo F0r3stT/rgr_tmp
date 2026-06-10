@@ -1,5 +1,5 @@
 import React, { createContext, useState, useCallback } from 'react';
-import { extinguisherService as api } from '../../services/api';
+import { extinguisherService as api } from '../services/api';
 
 export const ExtinguisherContext = createContext();
 

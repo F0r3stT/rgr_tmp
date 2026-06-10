@@ -1,40 +1,20 @@
-import React, { useContext, useEffect } from 'react'; 
-import { ExtinguisherContext } from '../store/slices/extinguisherSlice';
+// src/pages/Select.js
+import React, { useContext, useEffect, useState } from 'react'; // Добавили useState
+import { ExtinguisherContext } from '../store/extinguisherSlice';
 import { Link } from 'react-router-dom';
 import Loader from "../components/Loader";
 import ErrorMessage from "../components/ErrorMessage";
 import './Select.css';
 
-const SelectionPage = ({ action }) => {
+const SelectionPage = () => {
   const { items, loading, err: error, loadAll } = useContext(ExtinguisherContext);
+  
+  // 1. Стейт для поиска
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-  loadAll();
-}, [loadAll]);
-
-  const config = {
-    detail: {
-      title: ' Детализация огнетушителей',
-      subtitle: 'Выберите огнетушитель для просмотра подробной информации',
-      buttonText: ' Подробнее →',
-      linkPrefix: '/detail/'
-    },
-    edit: {
-      title: ' Редактирование огнетушителей',
-      subtitle: 'Выберите огнетушитель для внесения изменений',
-      buttonText: 'Изменить →',
-      linkPrefix: '/edit/'
-    },
-    delete: {
-      title: ' Удаление огнетушителей',
-      subtitle: 'Выберите огнетушитель для удаления из базы',
-      buttonText: ' Удалить →',
-      linkPrefix: '/delete/',
-      buttonColor: '#e74c3c'
-    }
-  };
-
-  const currentConfig = config[action];
+    loadAll();
+  }, [loadAll]);
 
   const getStatus = (nextCheckDate) => {
     if (!nextCheckDate) return 'overdue';
@@ -55,18 +35,36 @@ const SelectionPage = ({ action }) => {
     return <span className="card-badge ok">В НОРМЕ</span>;
   };
 
-  if (loading) return <Loader />;
+  if (loading) return <Loader text="Загрузка реестра..." />;
   if (error) return <ErrorMessage message={error} onRetry={() => loadAll()} />;
+
+  // 2. Фильтрация огнетушителей (ищем по имени или по локации)
+  const filteredItems = items ? items.filter(item => 
+    item.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    item.location.toLowerCase().includes(searchTerm.toLowerCase())
+  ) : [];
 
   return (
     <div className="selection-page">
-      <div className="selection-header">
-        <h2>{currentConfig.title}</h2>
-        <p>{currentConfig.subtitle}</p>
+      <div className="selection-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <h2>Реестр огнетушителей</h2>
+          <p>Нажмите на карточку для просмотра подробной информации и управления</p>
+        </div>
+
+        {/* 3. Инпут для ввода запроса */}
+        <input 
+          type="text" 
+          placeholder="Поиск по названию или месту..." 
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{ padding: '10px 15px', borderRadius: '8px', border: '1px solid #cbd5e1', width: '100%', maxWidth: '300px', fontSize: '0.95rem' }}
+        />
       </div>
 
       <div className="cards-grid">
-        {items && items.map(item => (
+        {/* 4. Выводим отфильтрованные данные (filteredItems) */}
+        {filteredItems.map(item => (
           <div className="extinguisher-card" key={item.id}>
             <div className="card-top">
               {renderBadge(getStatus(item.nextCheckDate))}
@@ -80,24 +78,19 @@ const SelectionPage = ({ action }) => {
             <div className="card-info">
               <p><strong>Место:</strong> {item.location}</p>
               <p><strong>Тип:</strong> {item.type}</p>
-              <p className="card-desc">{item.description}</p>
             </div>
 
             <div className="card-action">
-              <Link 
-                to={`${currentConfig.linkPrefix}${item.id}`} 
-                className="card-btn"
-                style={{ color: currentConfig.buttonColor || '#1b5e20' }}
-              >
-                {currentConfig.buttonText}
+              <Link to={`/detail/extinguisher/${item.id}`} className="card-btn" style={{ color: '#2563eb' }}>
+                Открыть карточку ➜
               </Link>
             </div>
           </div>
         ))}
       </div>
       
-      {items && items.length === 0 && (
-        <div className="no-data">Огнетушители не найдены</div>
+      {filteredItems.length === 0 && (
+        <div className="no-data">Оборудование не найдено</div>
       )}
     </div>
   );

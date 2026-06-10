@@ -1,0 +1,237 @@
+/* src/pages/MapPage.css */
+.map-page {
+  padding: 1.5rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.floor-selector {
+  display: flex;
+  gap: 12px;
+  background: #ffffff;
+  padding: 0.6rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e2e8f0;
+}
+
+.btn-floor {
+  padding: 0.6rem 1.8rem;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-floor:hover { background: #e2e8f0; color: #1e293b; }
+.btn-floor.active { background: #1e3a8a; color: #ffffff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25); }
+
+/* --- ГЛАВНЫЙ КОНТЕЙНЕР (С ЖЕСТКИМИ ПРОПОРЦИЯМИ) --- */
+.map-container {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;         /* Ограничитель ширины */
+  aspect-ratio: 4 / 3;       /* МАГИЯ: Жесткая фиксация пропорций (никаких растянутых шрифтов) */
+  max-height: 75vh;          
+  margin: 1.5rem auto 0;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background-color: #0f172a;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+}
+
+.floor-blueprint {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; 
+}
+
+/* --- ПЛАШКА "ПРОТИВОПОЖАРНЫЕ СРЕДСТВА НЕ ЗАРЕГИСТРИРОВАНЫ" --- */
+.empty-floor-banner {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  padding: 0.75rem 2rem;
+  border-radius: 50px;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  border: 2px solid #e2e8f0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+/* --- МАРКЕРЫ ОБОРУДОВАНИЯ --- */
+.map-pin {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 10;
+}
+
+.map-pin:hover {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* Состояние при клике (Активный маркер) */
+.map-pin.active {
+  transform: translate(-50%, -50%) scale(1.25);
+  z-index: 30; 
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.5);
+}
+
+.pin-extinguisher { background: #f59e0b; border: 2.5px solid #ffffff; }
+.pin-sensor.Активен { background: #10b981; border: 2.5px solid #ffffff; }
+.pin-sensor.Отключен { background: #64748b; border: 2.5px solid #ffffff; }
+.pin-sensor.Ошибка { background: #f59e0b; border: 2.5px solid #ffffff; }
+.pin-sensor.Сработка { background: #ef4444; border: 2.5px solid #ffffff; animation: pulse-fire-alert 0.8s infinite alternative; }
+
+@keyframes pulse-fire-alert {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8), 0 4px 10px rgba(0, 0, 0, 0.4); transform: translate(-50%, -50%) scale(1); }
+  100% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0), 0 4px 20px rgba(239, 68, 68, 0.5); transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* --- УМНЫЕ ТУЛТИПЫ ПО КЛИКУ --- */
+.map-tooltip {
+  position: absolute;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 1.2rem;
+  border-radius: 10px;
+  width: 290px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  z-index: 100;
+  border: 1px solid #e2e8f0;
+  cursor: default; /* Возвращаем обычный курсор внутри окна */
+}
+
+/* Показываем тултип ТОЛЬКО если у него есть класс .active */
+.map-tooltip.active {
+  opacity: 1; 
+  visibility: visible; 
+  pointer-events: auto;
+}
+
+.tooltip-down { top: calc(100% + 14px); } 
+.tooltip-up { bottom: calc(100% + 14px); } 
+.tooltip-center { left: 50%; transform: translateX(-50%); }
+.tooltip-left { right: -20px; transform: none; } 
+.tooltip-right { left: -20px; transform: none; } 
+
+.map-tooltip::before { content: ''; position: absolute; border-width: 9px; border-style: solid; }
+.tooltip-down.tooltip-center::before { bottom: 100%; left: 50%; transform: translateX(-50%); border-color: transparent transparent #ffffff transparent; }
+.tooltip-down.tooltip-left::before { bottom: 100%; right: 32px; border-color: transparent transparent #ffffff transparent; }
+.tooltip-down.tooltip-right::before { bottom: 100%; left: 32px; border-color: transparent transparent #ffffff transparent; }
+.tooltip-up.tooltip-center::before { top: 100%; left: 50%; transform: translateX(-50%); border-color: #ffffff transparent transparent transparent; }
+.tooltip-up.tooltip-left::before { top: 100%; right: 32px; border-color: #ffffff transparent transparent transparent; }
+.tooltip-up.tooltip-right::before { top: 100%; left: 32px; border-color: #ffffff transparent transparent transparent; }
+
+/* Кнопка закрытия (крестик) */
+.tooltip-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  color: #94a3b8;
+  cursor: pointer;
+  line-height: 1;
+}
+.tooltip-close:hover { color: #0f172a; }
+
+.tooltip-title { margin: 0 0 0.6rem 0; padding-right: 1.5rem; font-size: 1.05rem; font-weight: 700; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.4rem;}
+.tooltip-info { font-size: 0.88rem; margin: 0.35rem 0; color: #475569; display: flex; justify-content: space-between;}
+.tooltip-info strong { color: #1e293b; }
+
+.btn-action {
+  margin-top: 0.6rem; width: 100%; color: #ffffff; border: none; padding: 0.6rem;
+  border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.85rem;
+  display: flex; justify-content: center; align-items: center; gap: 6px; transition: background 0.2s ease;
+}
+.btn-smoke { background: #ef4444; } .btn-smoke:hover { background: #dc2626; }
+.btn-reset { background: #10b981; } .btn-reset:hover { background: #059669; }
+.btn-edit { background: #f59e0b; margin-top: 6px; } .btn-edit:hover { background: #d97706; }
+
+/* --- РАДИУС ДЕЙСТВИЯ ДАТЧИКОВ --- */
+.sensor-coverage-radius {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 150px; /* Эквивалент 9 метрам на плане */
+  height: 150px;
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.1) 0%, rgba(34, 197, 94, 0.05) 70%, transparent 100%);
+  border: 1px dashed rgba(34, 197, 94, 0.6);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1; /* Под маркером, но над картой */
+}
+
+/* Показываем радиус при наведении на маркер датчика */
+.pin-sensor:hover .sensor-coverage-radius {
+  opacity: 1;
+  animation: radar-spin 4s linear infinite;
+}
+
+@keyframes radar-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* --- ДИНАМИЧЕСКИЙ ПУТЬ ЭВАКУАЦИИ (СВЕТЯЩАЯСЯ ЛИНИЯ) --- */
+.evacuation-path {
+  stroke-dasharray: 10, 10;
+  animation: marching-ants 1s linear infinite;
+  filter: drop-shadow(0 0 8px #22c55e);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.evacuation-path.active {
+  opacity: 1;
+}
+
+@keyframes marching-ants {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+
+.exit-sign {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  fill: #22c55e;
+  filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.8));
+  animation: pulse-exit 1s infinite alternate;
+  opacity: 0;
+}
+
+.exit-sign.active { opacity: 1; }
+
+@keyframes pulse-exit {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.05); }
+}
