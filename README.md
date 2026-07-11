@@ -55,7 +55,6 @@ Features
 6. Architecture documentation — system design docs adapted to the fire safety domain
 
 
-                                    └─────────────┘
 
 Getting Started
 
